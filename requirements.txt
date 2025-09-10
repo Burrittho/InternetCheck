@@ -1,0 +1,6 @@
+asyncio-ssh==2.14.2
+asyncssh==2.14.2
+pandas==2.1.4
+python-dotenv==1.0.0
+PyMySQL==1.1.0
+rich==13.7.0

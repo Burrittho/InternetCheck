@@ -1,0 +1,83 @@
+# Archivos de configuración y credenciales
+config/config.env
+*.env
+.env
+.env.local
+.env.production
+.env.development
+
+# Archivos de credenciales
+credentials/
+keys/
+*.pem
+*.key
+*_rsa
+*_dsa
+*_ecdsa
+*_ed25519
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Archivos de logs y temporales
+*.log
+*.tmp
+*.temp
+internet_check.log
+monitor.log
+
+# Archivos de IDE y editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Archivos de configuración local
+local_settings.py
+local_config.py
+
+# Archivos de backup
+*.bak
+*.backup
+*.orig
+
+# Archivos del sistema
+*.pid
+*.lock
+
+# Directorio de virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# Archivos de pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# Archivos específicos del proyecto
+LicenciaCheck.py
+InternetCheck.py
+README.md
+
+# Archivo SSH known_hosts (se generará automáticamente)
+.ssh/known_hosts
+
+# Archivos de datos sensibles
+*.db
+*.sqlite
+*.sqlite3
