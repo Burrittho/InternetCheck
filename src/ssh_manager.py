@@ -54,6 +54,15 @@ class SSHManager:
                 
                 logger.info(f"Agregada clave del host {host} al archivo known_hosts")
                 return True
+        except asyncssh.PermissionDenied:
+            logger.error(f"Error agregando clave del host {host}: Acceso denegado - verificar credenciales SSH")
+            return False
+        except asyncssh.ConnectionLost:
+            logger.error(f"Error agregando clave del host {host}: Conexión perdida - dispositivo no responde")
+            return False
+        except asyncssh.TimeoutError:
+            logger.error(f"Error agregando clave del host {host}: Timeout - dispositivo no responde a tiempo")
+            return False
         except Exception as e:
             logger.error(f"Error agregando clave del host {host}: {e}")
             return False
@@ -113,7 +122,17 @@ class SSHManager:
                     logger.error(f"Error en reintento para {host}: {e}")
                     return None
             else:
+                logger.warning(f"No se pudo agregar la clave del host {host}. Saltando...")
                 return None
+        except asyncssh.PermissionDenied:
+            logger.error(f"Error SSH en {host}: Acceso denegado - verificar credenciales")
+            return None
+        except asyncssh.ConnectionLost:
+            logger.error(f"Error SSH en {host}: Conexión perdida - dispositivo no responde")
+            return None
+        except asyncssh.TimeoutError:
+            logger.error(f"Error SSH en {host}: Timeout - dispositivo no responde a tiempo")
+            return None
         except asyncssh.Error as e:
             logger.error(f"Error SSH en {host}: {e}")
             return None

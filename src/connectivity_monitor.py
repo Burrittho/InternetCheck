@@ -102,15 +102,14 @@ class ConnectivityMonitor:
         logger.debug(f"Procesando host {host} (ID: {id_ip})")
 
         # --- Conectividad ---
+        conectividad_ok = False
         salida_tabla = await self.ssh_manager.ejecutar_comando(host, "show internet-connections table")
         if not salida_tabla:
-            logger.error(f"Host {host} no generó salida válida")
-            conectividad_ok = False
+            logger.warning(f"Host {host} no generó salida válida para conectividad - continuando con licencia")
         else:
             df_filas = self.data_analyzer.extraer_informacion_tabla(salida_tabla)
             if df_filas.empty:
                 logger.warning(f"No se pudo extraer información de conexiones para host {host}")
-                conectividad_ok = False
             else:
                 resultados = []
                 for _, fila in df_filas.head(2).iterrows():
@@ -124,10 +123,25 @@ class ConnectivityMonitor:
                 conectividad_ok = self.db_manager.guardar_resultados_internet(id_ip, [id_ip] + resultados)
 
         # --- Licencia ---
-        licencia_ok = await self.license_analyzer.procesar_licencia_host({"id": id_ip, "name": sucursal, "ip": host})
+        licencia_ok = False
+        try:
+            licencia_ok = await self.license_analyzer.procesar_licencia_host({"id": id_ip, "name": sucursal, "ip": host})
+        except Exception as e:
+            logger.error(f"Error procesando licencia para host {host}: {e}")
 
-        # Retorna True si ambas consultas fueron exitosas
-        return bool(conectividad_ok and licencia_ok)
+        # Retorna True si al menos una consulta fue exitosa
+        resultado_final = bool(conectividad_ok or licencia_ok)
+        
+        if not resultado_final:
+            logger.warning(f"Host {host} falló completamente en conectividad y licencia")
+        elif conectividad_ok and not licencia_ok:
+            logger.info(f"Host {host} - Conectividad: OK, Licencia: FALLO")
+        elif not conectividad_ok and licencia_ok:
+            logger.info(f"Host {host} - Conectividad: FALLO, Licencia: OK")
+        else:
+            logger.debug(f"Host {host} procesado exitosamente")
+            
+        return resultado_final
     
     async def monitorear_todos_los_hosts(self) -> Dict[str, int]:
         """
