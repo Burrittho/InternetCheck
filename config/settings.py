@@ -10,8 +10,8 @@ class Settings:
     """Configuración centralizada para el proyecto InternetCheck"""
     
     # Configuración SSH
-    SSH_USER = os.getenv("SSH_USER")
-    SSH_PASSWORD = os.getenv("SSH_PASSWORD")
+    SSH_USER = os.getenv("SSH_USER")  
+    SSH_PASSWORD = os.getenv("SSH_PASSWORD") 
     
     # Configuración de Base de Datos
     DB_HOST = os.getenv("DB_HOST")

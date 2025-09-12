@@ -112,15 +112,28 @@ class ConnectivityMonitor:
                 logger.warning(f"No se pudo extraer información de conexiones para host {host}")
             else:
                 resultados = []
+                hay_conexion_valida = False
+                
                 for _, fila in df_filas.head(2).iterrows():
                     interfaz = fila.get("interface", "")
                     tipo = fila.get("type", "")
                     ipv4 = fila.get("ipv4-address", "Sin conexion")
                     if ipv4 is None:
                         ipv4 = "Sin conexion"
+                    
+                    # Si hay al menos una IP válida (no "Sin conexion"), marcamos que hay conexión
+                    if ipv4 != "Sin conexion":
+                        hay_conexion_valida = True
+                    
                     proveedor, trazado_estado = await self.detectar_proveedor(host, interfaz, tipo, ipv4)
                     resultados.extend([proveedor, interfaz, tipo, ipv4, trazado_estado])
-                conectividad_ok = self.db_manager.guardar_resultados_internet(id_ip, [id_ip] + resultados)
+                
+                # Solo guardamos si hay al menos una conexión válida
+                if hay_conexion_valida:
+                    conectividad_ok = self.db_manager.guardar_resultados_internet(id_ip, [id_ip] + resultados)
+                    logger.debug(f"Host {host} - Conectividad actualizada en BD")
+                else:
+                    logger.info(f"Host {host} - Sin conexiones válidas, preservando datos anteriores")
 
         # --- Licencia ---
         licencia_ok = False
